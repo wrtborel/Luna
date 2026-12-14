@@ -1,0 +1,11 @@
+{
+  "name": "Luna • Meu ciclo",
+  "short_name": "Luna",
+  "description": "Diário privado para acompanhar o ciclo menstrual.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fdfbfc",
+  "theme_color": "#fdfbfc",
+  "icons": []
+}

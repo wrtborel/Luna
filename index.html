@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fdfbfc">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Luna">
+  <meta name="description" content="Um diário privado e acolhedor para acompanhar o ciclo menstrual.">
+  <link rel="manifest" href="manifest.json">
+  <title>Luna • Meu ciclo</title>
+  <style>
+    :root{--bg:#fdfbfc;--paper:#fff;--pink:#e88d9e;--pink2:#f8e3e8;--lilac:#b8a4e3;--lilac2:#f0ebfa;--ink:#2d2a32;--muted:#817b86;--line:#f0e9ed;--shadow:0 8px 28px rgba(73,47,65,.07)}
+    *{box-sizing:border-box} html{background:var(--bg)} body{margin:0;background:var(--bg);color:var(--ink);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+    button,input,textarea,select{font:inherit} button{cursor:pointer}
+    .app{max-width:520px;margin:auto;min-height:100vh;padding:calc(env(safe-area-inset-top) + 18px) 18px calc(94px + env(safe-area-inset-bottom))}
+    header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+    .brand{font-family:Georgia,serif;font-size:30px;color:var(--pink);letter-spacing:.3px}.sub{font-size:12px;color:var(--muted);margin-top:2px}
+    .iconbtn{border:1px solid var(--line);background:#fff;border-radius:50%;width:42px;height:42px;color:var(--ink);font-size:18px}
+    .screen{display:none}.screen.active{display:block}
+    h1{font-size:25px;margin:8px 0 5px} h2{font-size:18px;margin:0 0 12px} p{line-height:1.45}
+    .muted{color:var(--muted);font-size:13px}.card{background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:18px;margin:14px 0;box-shadow:var(--shadow)}
+    .hero{text-align:center;padding:22px 18px}.ring{width:172px;height:172px;margin:10px auto 14px;border-radius:50%;display:grid;place-content:center;background:radial-gradient(circle at center,var(--paper) 58%,transparent 59%),conic-gradient(var(--pink) 0 72%,var(--pink2) 72% 100%);border:1px solid #f4dce3}
+    .ring strong{font-size:29px;color:var(--pink)}.ring span{font-size:12px;color:var(--muted)}
+    .primary{border:0;background:var(--pink);color:white;border-radius:15px;padding:13px 17px;font-weight:650;width:100%;box-shadow:0 5px 14px #e88d9e35}
+    .secondary{border:1px solid #eadfeb;background:#fff;color:var(--ink);border-radius:13px;padding:11px 14px}
+    .row{display:flex;gap:9px;align-items:center}.between{justify-content:space-between}.chips{display:flex;flex-wrap:wrap;gap:8px}
+    .chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:9px 12px;color:var(--ink);font-size:13px}
+    .chip.selected{background:var(--lilac2);border-color:var(--lilac);color:#604b91}
+    label{display:block;font-size:13px;font-weight:650;margin:14px 0 7px}
+    input,textarea,select{width:100%;border:1px solid var(--line);border-radius:13px;padding:12px;background:#fff;color:var(--ink);font-size:16px}
+    textarea{min-height:76px;resize:vertical}
+    .notice{background:var(--lilac2);border-radius:15px;padding:12px 14px;color:#574b70;font-size:12px;line-height:1.45;margin:12px 0}
+    .calendar-head{display:flex;align-items:center;justify-content:space-between;margin:14px 0}
+    .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center}
+    .weekday{font-size:11px;color:var(--muted);padding:7px 0}.day{border:0;background:transparent;border-radius:12px;min-height:43px;position:relative;color:var(--ink)}
+    .day.period{background:var(--pink);color:white}.day.predicted{outline:1.5px dashed var(--lilac);background:#f7f3fc}.day.today{box-shadow:inset 0 0 0 1.5px var(--ink)}
+    .day .dot{position:absolute;width:4px;height:4px;background:var(--lilac);border-radius:50%;bottom:4px;left:calc(50% - 2px)}
+    .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin-top:12px}.swatch{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px}
+    .tabbar{position:fixed;bottom:0;left:0;right:0;background:#ffffffed;backdrop-filter:blur(16px);border-top:1px solid var(--line);padding:9px 8px calc(9px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(4,1fr);max-width:520px;margin:auto}
+    .tab{border:0;background:transparent;color:#9a929d;font-size:10px;padding:5px 0}.tab span{display:block;font-size:21px;margin-bottom:3px}.tab.active{color:var(--pink);font-weight:700}
+    .stat{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;flex:1}.stat strong{font-size:22px;color:var(--pink);display:block}
+    .listitem{padding:12px 0;border-bottom:1px solid var(--line)}.listitem:last-child{border:0}
+    .danger{color:#9d5360}.small{font-size:11px}.hidden{display:none!important}
+    dialog{border:0;border-radius:24px;padding:20px;width:min(92vw,460px);max-height:85vh;box-shadow:0 15px 60px #2d2a3240;color:var(--ink)}dialog::backdrop{background:#27202b66}
+    .close{float:right;border:0;background:var(--pink2);border-radius:50%;width:32px;height:32px}
+    footer{text-align:center;color:var(--muted);font-size:11px;margin:20px 0}
+  </style>
+</head>
+<body>
+<div class="app">
+  <header><div><div class="brand" id="appName">Luna ♡</div><div class="sub">meu espaço de cuidado</div></div><button class="iconbtn" id="quickSettings" aria-label="Abrir ajustes">⚙</button></header>
+
+  <main>
+    <section id="today" class="screen active">
+      <p class="muted" id="todayDate"></p><h1>Como você está hoje?</h1><p class="muted">Um pequeno registro já ajuda a conhecer seu ciclo.</p>
+      <div class="card hero"><div class="muted" id="cycleLabel">Seu ciclo</div><div class="ring"><div><strong id="cycleDay">—</strong><br><span id="cycleCaption">dia do ciclo</span></div></div><p id="predictionText">Registre o início da menstruação para começar seu histórico.</p><button class="primary" id="periodAction">Registrar menstruação hoje</button></div>
+      <div class="card">
+        <div class="row between"><h2>Check-in diário</h2><span class="muted small" id="savedLabel">Não registrado</span></div>
+        <label>Fluxo menstrual</label><div class="chips" id="flowChips"></div>
+        <label>Sintomas</label><div class="chips" id="symptomChips"></div>
+        <label>Como está seu humor?</label><div class="chips" id="moodChips"></div>
+        <label for="notes">Observações pessoais (opcional)</label><textarea id="notes" maxlength="300" placeholder="Escreva algo que queira lembrar..."></textarea>
+        <button class="primary" style="margin-top:14px" id="saveCheckin">Salvar registro</button>
+      </div>
+      <div class="notice">Cada corpo tem seu próprio ritmo. Nos primeiros anos, é comum o ciclo variar, adiantar ou atrasar. As datas previstas são apenas estimativas, não garantias.</div>
+    </section>
+
+    <section id="calendar" class="screen">
+      <h1>Calendário</h1><p class="muted">Toque em um dia para consultar ou editar seu registro.</p>
+      <div class="card">
+        <div class="calendar-head"><button class="secondary" id="prevMonth">‹</button><strong id="monthTitle"></strong><button class="secondary" id="nextMonth">›</button></div>
+        <div class="cal" id="calendarGrid"></div>
+        <div class="legend"><span><i class="swatch" style="background:var(--pink)"></i>Menstruação registrada</span><span><i class="swatch" style="background:var(--lilac)"></i>Previsão aproximada</span><span>• Registro</span></div>
+      </div>
+      <div class="notice">As previsões podem mudar bastante, especialmente nos primeiros anos após a primeira menstruação. Use o calendário como diário, não como método para evitar gravidez.</div>
+    </section>
+
+    <section id="history" class="screen">
+      <h1>Histórico & Médica</h1><p class="muted">Um resumo dos registros que você escolheu guardar.</p>
+      <div class="row" style="margin:14px 0"><div class="stat"><strong id="cycleCount">0</strong><span class="muted">inícios registrados</span></div><div class="stat"><strong id="avgCycle">—</strong><span class="muted">intervalo médio*</span></div></div>
+      <div class="card"><h2>Últimos inícios</h2><div id="cycleHistory" class="muted">Ainda não há ciclos registrados.</div></div>
+      <div class="card"><h2>Sintomas registrados</h2><div id="symptomSummary" class="muted">Os sintomas aparecerão aqui conforme você registrar.</div></div>
+      <div class="card"><h2>Compartilhar resumo</h2><p class="muted">Gera um resumo sem suas notas privadas.</p><label class="row" style="font-weight:400"><input type="checkbox" id="includeNotes" style="width:auto"> Incluir minhas observações pessoais</label><button class="primary" id="shareSummary">Compartilhar resumo</button></div>
+      <p class="small muted">*A média é apenas descritiva. Não é uma avaliação médica.</p>
+    </section>
+
+    <section id="settings" class="screen">
+      <h1>Ajustes</h1><p class="muted">Personalize e proteja seu espaço.</p>
+      <div class="card"><h2>Nome do aplicativo</h2><label for="customName">Como quer chamar seu app?</label><input id="customName" maxlength="24" placeholder="Luna"><button class="secondary" style="margin-top:10px;width:100%" id="saveName">Salvar nome</button></div>
+      <div class="card"><h2>Backup dos dados</h2><p class="muted">Exporte uma cópia para guardar em um local seguro. O arquivo contém informações pessoais.</p><button class="secondary" id="exportData" style="width:100%">Exportar backup JSON</button><label for="importFile">Restaurar backup</label><input id="importFile" type="file" accept="application/json,.json"><p class="small muted">Importar substitui os dados atuais deste aparelho.</p></div>
+      <div class="card"><h2>Privacidade</h2><p class="muted">Os registros são salvos localmente neste navegador. Não há conta, publicidade ou envio dos registros para um servidor neste aplicativo.</p><button class="secondary danger" id="clearData" style="width:100%">Apagar todos os meus dados</button></div>
+      <div class="notice">Se compartilhar seu aparelho, lembre-se de que alguém com acesso ao navegador pode conseguir ver os registros. O backup também deve ser guardado com cuidado.</div>
+      <footer>Luna • feito para acolher, informar e organizar.</footer>
+    </section>
+  </main>
+</div>
+
+<nav class="tabbar" aria-label="Navegação principal">
+  <button class="tab active" data-screen="today"><span>♡</span>Hoje</button>
+  <button class="tab" data-screen="calendar"><span>▦</span>Calendário</button>
+  <button class="tab" data-screen="history"><span>▤</span>Histórico</button>
+  <button class="tab" data-screen="settings"><span>⚙</span>Ajustes</button>
+</nav>
+
+<dialog id="dayDialog">
+  <button class="close" id="closeDialog">×</button><h2 id="dialogTitle">Registro do dia</h2><p class="muted">Edite as informações deste dia.</p>
+  <label>Fluxo</label><div class="chips" id="dialogFlow"></div>
+  <label>Sintomas</label><div class="chips" id="dialogSymptoms"></div>
+  <label>Humor</label><div class="chips" id="dialogMood"></div>
+  <label>Observações</label><textarea id="dialogNotes" maxlength="300"></textarea>
+  <button class="primary" id="saveDay" style="margin-top:14px">Salvar dia</button>
+</dialog>
+
+<script>
+(() => {
+  "use strict";
+  const KEY = "luna-cycle-data-v1";
+  const todayISO = () => { const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; };
+  const parseDate = s => { const [y,m,d]=s.split("-").map(Number); return new Date(y,m-1,d,12); };
+  const iso = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+  const addDays = (s,n) => { const d=parseDate(s); d.setDate(d.getDate()+n); return iso(d); };
+  const daysBetween = (a,b) => Math.round((parseDate(b)-parseDate(a))/86400000);
+  const fmt = s => parseDate(s).toLocaleDateString("pt-BR",{day:"2-digit",month:"short",year:"numeric"});
+  const defaults = {version:1,name:"Luna",logs:{},starts:[]};
+  let data = load(), selectedDate=todayISO(), monthCursor=new Date();
+  function load(){try{const v=JSON.parse(localStorage.getItem(KEY));return v&&v.version===1?{...defaults,...v,logs:v.logs||{},starts:Array.isArray(v.starts)?v.starts:[]}:structuredClone(defaults)}catch{return structuredClone(defaults)}}
+  function persist(){localStorage.setItem(KEY,JSON.stringify(data));}
+  const flowOptions=["Nenhum","Leve","Moderado","Intenso"];
+  const symptomOptions=["Cólica","Dor de cabeça","Cansaço/sono","Sensibilidade nos seios","Espinhas","Enjoo"];
+  const moodOptions=["Feliz","Calma","Sensível","Irritada","Ansiosa","Sem energia"];
+  function chips(el,opts,selected,onChange){el.innerHTML="";opts.forEach(o=>{const b=document.createElement("button");b.type="button";b.className="chip"+(selected.includes(o)?" selected":"");b.textContent=o;b.addEventListener("click",()=>onChange(o));el.appendChild(b)})}
+  let draft={flow:"Nenhum",symptoms:[],mood:[],notes:""};
+  function readDraft(date){const x=data.logs[date]||{};return{flow:x.flow||"Nenhum",symptoms:[...(x.symptoms||[])],mood:[...(x.mood||[])],notes:x.notes||""}}
+  function toggle(list,value){return list.includes(value)?list.filter(x=>x!==value):[...list,value]}
+  function renderToday(){
+    document.getElementById("todayDate").textContent=new Date().toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"});
+    const starts=[...data.starts].sort(); const last=starts.at(-1);
+    const day=last?daysBetween(last,todayISO())+1:null;
+    document.getElementById("cycleDay").textContent=day&&day>0?day:"—";
+    document.getElementById("cycleCaption").textContent=day&&day>0?"dia do ciclo":"sem registro";
+    document.getElementById("cycleLabel").textContent=last?"Desde "+fmt(last):"Seu ciclo";
+    const next=estimateNext();
+    document.getElementById("predictionText").textContent=next?`Próxima menstruação: por volta de ${fmt(next)}.`:"Registre o início da menstruação para começar seu histórico.";
+    const active=last&&data.logs[todayISO()]?.flow&&data.logs[todayISO()].flow!=="Nenhum";
+    document.getElementById("periodAction").textContent=active?"Registrar fluxo de hoje":"Registrar menstruação hoje";
+    draft=readDraft(todayISO()); renderDraft();
+    document.getElementById("savedLabel").textContent=data.logs[todayISO()]?"Registro salvo":"Não registrado";
+  }
+  function renderDraft(){
+    chips(document.getElementById("flowChips"),flowOptions,[draft.flow],v=>{draft.flow=v;renderDraft()});
+    chips(document.getElementById("symptomChips"),symptomOptions,draft.symptoms,v=>{draft.symptoms=toggle(draft.symptoms,v);renderDraft()});
+    chips(document.getElementById("moodChips"),moodOptions,draft.mood,v=>{draft.mood=toggle(draft.mood,v);renderDraft()});
+    document.getElementById("notes").value=draft.notes;
+  }
+  function saveLog(date,obj){
+    data.logs[date]={flow:obj.flow,symptoms:obj.symptoms,mood:obj.mood,notes:obj.notes};
+    const previousDate=addDays(date,-1);
+    const previousHasFlow=!!data.logs[previousDate]&&data.logs[previousDate].flow!=="Nenhum";
+    if(obj.flow!=="Nenhum"&&!previousHasFlow&&!data.starts.includes(date)){data.starts.push(date);data.starts.sort()}
+    if(obj.flow==="Nenhum"&&data.starts.includes(date)){
+      data.starts=data.starts.filter(x=>x!==date);
+    }
+    persist();
+  }
+  function estimateNext(){
+    const starts=[...data.starts].sort(); if(!starts.length)return null;
+    const intervals=[];for(let i=1;i<starts.length;i++){const n=daysBetween(starts[i-1],starts[i]);if(n>=15&&n<=60)intervals.push(n)}
+    const average=intervals.length?intervals.slice(-3).reduce((a,b)=>a+b,0)/Math.min(3,intervals.length):28;
+    return addDays(starts.at(-1),Math.round(average));
+  }
+  document.getElementById("periodAction").addEventListener("click",()=>{draft=readDraft(todayISO());draft.flow=draft.flow==="Nenhum"?"Moderado":"Nenhum";renderDraft();saveLog(todayISO(),draft);renderAll()});
+  document.getElementById("saveCheckin").addEventListener("click",()=>{draft.notes=document.getElementById("notes").value.trim();saveLog(todayISO(),draft);renderAll();document.getElementById("savedLabel").textContent="Registro salvo ✓"});
+  function renderCalendar(){
+    const y=monthCursor.getFullYear(),m=monthCursor.getMonth();
+    document.getElementById("monthTitle").textContent=monthCursor.toLocaleDateString("pt-BR",{month:"long",year:"numeric"});
+    const grid=document.getElementById("calendarGrid");grid.innerHTML="";
+    ["D","S","T","Q","Q","S","S"].forEach(x=>{const e=document.createElement("div");e.className="weekday";e.textContent=x;grid.appendChild(e)});
+    const first=new Date(y,m,1).getDay(),count=new Date(y,m+1,0).getDate(),pred=estimateNext();
+    for(let i=0;i<first;i++){grid.appendChild(document.createElement("div"))}
+    for(let n=1;n<=count;n++){
+      const date=iso(new Date(y,m,n,12)),log=data.logs[date],b=document.createElement("button");b.className="day";b.textContent=n;
+      if(log&&log.flow!=="Nenhum")b.classList.add("period");
+      else if(pred&&Math.abs(daysBetween(pred,date))<3)b.classList.add("predicted");
+      if(date===todayISO())b.classList.add("today");
+      if(log&&(log.symptoms?.length||log.notes||log.mood?.length)){const dot=document.createElement("i");dot.className="dot";b.appendChild(dot)}
+      b.addEventListener("click",()=>openDay(date));grid.appendChild(b);
+    }
+  }
+  function openDay(date){
+    selectedDate=date;const x=readDraft(date);document.getElementById("dialogTitle").textContent=fmt(date);
+    let d=x;
+    const draw=()=>{
+      chips(document.getElementById("dialogFlow"),flowOptions,[d.flow],v=>{d.flow=v;draw()});
+      chips(document.getElementById("dialogSymptoms"),symptomOptions,d.symptoms,v=>{d.symptoms=toggle(d.symptoms,v);draw()});
+      chips(document.getElementById("dialogMood"),moodOptions,d.mood,v=>{d.mood=toggle(d.mood,v);draw()});
+    };
+    draw();document.getElementById("dialogNotes").value=d.notes;
+    document.getElementById("saveDay").onclick=()=>{d.notes=document.getElementById("dialogNotes").value.trim();saveLog(date,d);document.getElementById("dayDialog").close();renderAll()};
+    document.getElementById("dayDialog").showModal();
+  }
+  function renderHistory(){
+    const starts=[...data.starts].sort();document.getElementById("cycleCount").textContent=starts.length;
+    const ints=[];for(let i=1;i<starts.length;i++){const n=daysBetween(starts[i-1],starts[i]);if(n>=1&&n<=100)ints.push(n)}
+    document.getElementById("avgCycle").textContent=ints.length?Math.round(ints.reduce((a,b)=>a+b,0)/ints.length)+" dias":"—";
+    const list=document.getElementById("cycleHistory");
+    list.innerHTML=starts.length?starts.slice().reverse().map(s=>`<div class="listitem">${fmt(s)} <span class="muted">• início registrado</span></div>`).join(""):"Ainda não há ciclos registrados.";
+    const counts={};Object.values(data.logs).forEach(l=>(l.symptoms||[]).forEach(s=>counts[s]=(counts[s]||0)+1));
+    const entries=Object.entries(counts).sort((a,b)=>b[1]-a[1]);
+    document.getElementById("symptomSummary").textContent=entries.length?entries.map(([s,n])=>`${s}: ${n} registro(s)`).join(" • "):"Os sintomas aparecerão aqui conforme você registrar.";
+  }
+  function renderAll(){document.getElementById("appName").textContent=data.name+" ♡";document.getElementById("customName").value=data.name;renderToday();renderCalendar();renderHistory()}
+  document.getElementById("prevMonth").onclick=()=>{monthCursor.setMonth(monthCursor.getMonth()-1);renderCalendar()};
+  document.getElementById("nextMonth").onclick=()=>{monthCursor.setMonth(monthCursor.getMonth()+1);renderCalendar()};
+  document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>showScreen(b.dataset.screen)));
+  function showScreen(id){document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("active",s.id===id));document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t.dataset.screen===id));if(id==="calendar")renderCalendar();if(id==="history")renderHistory()}
+  document.getElementById("quickSettings").onclick=()=>showScreen("settings");
+  document.getElementById("closeDialog").onclick=()=>document.getElementById("dayDialog").close();
+  document.getElementById("saveName").onclick=()=>{const v=document.getElementById("customName").value.trim();if(v){data.name=v;persist();renderAll()}};
+  document.getElementById("exportData").onclick=()=>{const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="luna-backup-"+todayISO()+".json";a.click();URL.revokeObjectURL(url)};
+  document.getElementById("importFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const v=JSON.parse(await f.text());if(v.version!==1||!v.logs||!Array.isArray(v.starts))throw Error();if(confirm("Importar este backup e substituir os dados atuais?")){data={...defaults,...v};persist();renderAll();alert("Backup restaurado.")}}catch{alert("Não foi possível ler esse backup do Luna.")}e.target.value=""};
+  document.getElementById("clearData").onclick=()=>{if(confirm("Apagar permanentemente todos os registros deste aparelho? Exporte um backup antes, se quiser guardar uma cópia.")){localStorage.removeItem(KEY);data=structuredClone(defaults);renderAll();alert("Dados apagados deste navegador.")}};
+  document.getElementById("shareSummary").onclick=async()=>{
+    const starts=[...data.starts].sort(),ints=[];for(let i=1;i<starts.length;i++)ints.push(daysBetween(starts[i-1],starts[i]));
+    const avg=ints.length?Math.round(ints.reduce((a,b)=>a+b,0)/ints.length)+" dias":"ainda não calculada";
+    const symptoms={};Object.entries(data.logs).forEach(([date,l])=>(l.symptoms||[]).forEach(s=>symptoms[s]=(symptoms[s]||0)+1));
+    let txt=`Resumo do meu diário menstrual\nPeríodo: ${starts.length?fmt(starts[0])+" até hoje":"sem início registrado"}\nInícios registrados: ${starts.length}\nIntervalo médio entre inícios: ${avg}\nDatas: ${starts.map(fmt).join(", ")||"nenhuma"}\nSintomas mais registrados: ${Object.entries(symptoms).sort((a,b)=>b[1]-a[1]).map(([s,n])=>s+" ("+n+")").join(", ")||"nenhum"}`;
+    if(document.getElementById("includeNotes").checked){const notes=Object.entries(data.logs).filter(([d,l])=>l.notes).map(([d,l])=>fmt(d)+": "+l.notes);txt+="\nObservações pessoais:\n"+notes.join("\n")}
+    try{if(navigator.share)await navigator.share({title:"Resumo do meu ciclo",text:txt});else if(navigator.clipboard){await navigator.clipboard.writeText(txt);alert("Resumo copiado para compartilhar.")}else alert(txt)}catch(err){if(err.name!=="AbortError")alert("Não foi possível abrir o compartilhamento.")}
+  };
+  renderAll();
+  if("serviceWorker" in navigator && location.protocol.startsWith("http"))window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+})();
+</script>
+</body></html>
